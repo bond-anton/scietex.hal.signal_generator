@@ -168,8 +168,25 @@ returns only the real errors.
 
 Every read query in the generated tables was issued live against the bench
 UTG4162A on both channels and returned a parseable response with a clean error
-queue. The ten setters marked `verified_write` were proven by an idempotent
+queue. The eleven setters marked `verified_write` were proven by an idempotent
 round-trip: read the current token, write that exact token back, re-read, and
 confirm the physical value was unchanged with `0,"No error"`. The full evidence
 is in [write-verification.md](write-verification.md). Every other setter is
 unverified and is documented as provisional.
+
+## Sources
+
+- UNI-T, *Programming Manual UTG4000A Series Function/Arbitrary Waveform
+  Generator*, V1.0 (2023-06-19):
+  <https://instruments.uni-trend.com/download?name=161&scode=78&series=utg4000a>
+- UNI-T, *UTG4000A Series User's Manual* and datasheet (specification tables).
+
+The manual documents the same `:CHANnel<n>` tree, the VISA resource
+`TCPIP0::<ip>::inst0::INSTR`, and a line-feed terminator, which matches what
+this firmware does. It also confirms that there is no raw socket server: LAN
+control is VXI-11 only. Where the manual and the bench unit differ, the tables
+above follow the bench unit; for example, the manual lists `:SWEep:FREQuency:STARt`,
+which this firmware accepts, while the bare `:SWEep:STARt` leaf is rejected.
+Long and short mnemonics are interchangeable (`:MODulate`/`:MOD`,
+`:INVersion`/`:INV`, `:WAVe`/`:WAVE`); the tables use the short forms, and both
+were verified live.
