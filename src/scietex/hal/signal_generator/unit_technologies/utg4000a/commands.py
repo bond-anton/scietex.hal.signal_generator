@@ -3,7 +3,7 @@
 Every template uses ``{n}`` for the 1-based channel and ``{value}`` for the
 argument, so the driver formats one shape only. The ``verified_read`` flag is
 true for every query confirmed on the bench unit; ``verified_write`` is true
-only for the ten setters whose idempotent writes were proven live.
+only for the eleven setters whose idempotent writes were proven live.
 
 The table is the documented dialect. The driver deviates from two entries where
 the bench unit disagrees with the manual; those deviations live in
