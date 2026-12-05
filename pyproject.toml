@@ -5,19 +5,24 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "scietex.hal.signal_generator"
 dynamic = ["version"]
-description = "Scietex signal generator HAL package"
+description = "Async HAL driver for signal generators: Uni-T UTG4162A over VXI-11 (SCPI)"
+keywords = ["signal generator", "scpi", "vxi-11", "hal", "instrumentation", "uni-t"]
 authors = [{ name = "Anton Bondarenko", email = "bond.anton@gmail.com" }]
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Framework :: AsyncIO",
     "Typing :: Typed",
 ]
 requires-python = ">=3.10"
@@ -42,6 +47,7 @@ visa = ["pyvisa >= 1.13"]
 dev = ["tox"]
 test = ["pytest", "pytest-asyncio", "pytest-xdist"]
 lint = ["ruff", "ty"]
+release = ["build>=1.2", "twine>=5"]
 
 [tool.setuptools.dynamic]
 version = { attr = "scietex.hal.signal_generator.version.__version__" }
