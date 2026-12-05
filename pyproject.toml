@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scietex.hal.signal_generator"
+dynamic = ["version"]
+description = "Scietex signal generator HAL package"
+authors = [{ name = "Anton Bondarenko", email = "bond.anton@gmail.com" }]
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "msgspec ~= 0.20.0",
+]
+
+[project.urls]
+"Homepage" = "https://github.com/bond-anton/scietex.hal.signal_generator"
+"Repository" = "https://github.com/bond-anton/scietex.hal.signal_generator"
+"Bug Tracker" = "https://github.com/bond-anton/scietex.hal.signal_generator/issues"
+
+[project.entry-points."scietex.hal.signal_generator.drivers"]
+utg4162a = "scietex.hal.signal_generator.unit_technologies.utg4000a:UTG4162A"
+
+[project.optional-dependencies]
+vxi11 = [
+    "python-vxi11 >= 0.9",
+    "standard-xdrlib; python_version >= '3.13'",
+]
+visa = ["pyvisa >= 1.13"]
+dev = ["tox"]
+test = ["pytest", "pytest-asyncio", "pytest-xdist"]
+lint = ["ruff", "ty"]
+
+[tool.setuptools.dynamic]
+version = { attr = "scietex.hal.signal_generator.version.__version__" }
+
+[tool.setuptools.package-data]
+"scietex.hal.signal_generator" = ["py.typed"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "I", "B", "C4", "SIM", "UP", "PLC0415", "PLR0913", "PLR0917"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ty.environment]
+python-version = "3.10"
