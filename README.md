@@ -15,9 +15,9 @@ first supported model is the Uni-T UTG4162A.
 pip install scietex.hal.signal_generator[vxi11]
 ```
 
-The `vxi11` extra pulls `python-vxi11` and, on Python 3.13 and later,
-`standard-xdrlib`, which the library needs because `xdrlib` left the standard
-library.
+The `vxi11` extra pulls `scietex.vxi11`, a native asyncio VXI-11 client with
+zero runtime dependencies, so every device call stays on the event loop with
+no thread hops.
 
 For development, install everything editable:
 
@@ -111,7 +111,9 @@ pytest
 ```
 
 Hardware tests are gated by `RUN_HARDWARE_TESTS=1`; without the variable they
-skip, so a plain `pytest` run needs no instrument.
+skip, so a plain `pytest` run needs no instrument. They target
+`192.168.0.134` by default; set `SIGNAL_GENERATOR_HOST` to another address.
+`tox -e hardware` sets the gate and runs `tests/hardware`.
 
 Lint, formatting and type checks:
 

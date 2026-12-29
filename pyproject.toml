@@ -39,10 +39,7 @@ dependencies = [
 utg4162a = "scietex.hal.signal_generator.unit_technologies.utg4000a:UTG4162A"
 
 [project.optional-dependencies]
-vxi11 = [
-    "python-vxi11 >= 0.9",
-    "standard-xdrlib; python_version >= '3.13'",
-]
+vxi11 = ["scietex.vxi11 >= 0.2"]
 visa = ["pyvisa >= 1.13"]
 dev = ["tox"]
 test = ["pytest", "pytest-asyncio", "pytest-xdist"]
@@ -63,6 +60,7 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
 
 [tool.ruff]
 line-length = 88

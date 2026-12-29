@@ -39,23 +39,28 @@ every SCPI semantic:
 
 | Backend | Class | Concurrency model | Notes |
 | --- | --- | --- | --- |
-| VXI-11 | `Vxi11Transport` | blocking `python-vxi11` call per `asyncio.to_thread` hop | default; `term_char=None` |
+| VXI-11 | `Vxi11Transport` | native async `scietex.vxi11` device, no thread hops | default; `device="inst0"` |
 | Socket | `SocketTransport` | native asyncio streams | port 5025; future firmware only |
 | VISA | `VisaTransport` | blocking `pyvisa` call per `asyncio.to_thread` hop | optional `[visa]` extra |
 
-### VXI-11 blocking calls
+### VXI-11 native async backend
 
-`python-vxi11` is synchronous, so each `write_raw`/`read_raw` runs in a worker
-thread via `asyncio.to_thread`. Consequences:
+`Vxi11Transport` drives `scietex.vxi11` (v0.2+), a zero-dependency async
+VXI-11 client whose `Vxi11Device` is async-native, so each `write`/`read` runs
+directly on the event loop with no thread hand-off. Install with
+`pip install 'scietex.hal.signal_generator[vxi11]'`.
 
-- **Cost.** Every device call pays one thread hand-off. Configuration traffic is
-  low-volume, so this is irrelevant in practice.
-- **Not cancellation-safe mid-call.** Cancelling a task stops awaiting the
-  thread hop, but the blocking RPC keeps running in the worker until the
-  instrument timeout fires. That is why the timeout is short.
-- **Timeout.** 2 s by default, applied both to the client `wait_for` and to the
-  instrument's own VXI-11 timeout, so a stuck RPC cannot pin a worker thread
-  indefinitely.
+- **Timeouts.** `command_timeout_s` (2 s by default) is passed to the
+  `Vxi11Device` constructor as both `timeout` and `lock_timeout`; the client
+  also wraps each operation in `asyncio.wait_for` with its own timeout.
+- **Bytes are verbatim.** The backend appends no terminator: `write` sends
+  exactly the bytes the client provides (`ScpiClient` appends `\n`), and
+  `read` returns one response message.
+- **Errors.** `OSError`, `asyncio.TimeoutError` and `scietex.vxi11.Vxi11Error`
+  (including `RpcError` and `Vxi11DeviceError`) are translated to
+  `TransportError`; an import failure surfaces as `ImportError` naming the
+  `[vxi11]` extra.
+- **Device name.** `Vxi11Transport(host, ..., device=...)` defaults to `inst0`.
 
 ### Socket backend
 

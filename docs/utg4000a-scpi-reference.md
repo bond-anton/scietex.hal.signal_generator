@@ -33,22 +33,35 @@ channels, 500 MSa/s, 16-bit vertical resolution.
 - **VXI-11 is the only working LAN path.** TCP port 5025 (raw SCPI socket) is
   closed on this firmware, so the socket transport is kept only for a future
   firmware revision.
-- Use `python-vxi11` with `term_char=None` and append `\n` manually. The 0.9
-  library's terminator setter is broken; leaving it unset means `write_raw`
-  sends exactly the bytes the client provides.
-- On Python 3.13 and later the `vxi11` extra also installs `standard-xdrlib`,
-  which `python-vxi11` needs because `xdrlib` was removed from the stdlib.
+- Use the async-native, zero-dependency `scietex.vxi11` package (installed by
+  the `[vxi11]` extra) and append `\n` manually; `Vxi11Device.write` sends
+  exactly the bytes it is given. The device name defaults to `inst0`.
+- `Vxi11Device` takes `timeout` and `lock_timeout` at construction (the
+  transport uses 2 s by default), and its `Vxi11Error`, `RpcError` and
+  `Vxi11DeviceError` are the backend failure types.
 - A VISA client can reach the same instrument with the resource string
   `TCPIP0::<host>::INSTR` and `read_termination="\r\n"`.
 - Default bench host: `192.168.0.134`.
 
 ```python
-import vxi11
+import asyncio
 
-instr = vxi11.Instrument("192.168.0.134", term_char=None)
-instr.timeout = 2
-instr.write_raw(b":CHANnel1:BASE:FREQuency?\n")
-print(instr.read_raw())          # b"1.000000e+04 \r\n"
+from scietex.vxi11 import Vxi11Device
+
+
+async def main() -> None:
+    device = Vxi11Device(
+        "192.168.0.134", device="inst0", timeout=2.0, lock_timeout=2.0
+    )
+    await device.open()
+    try:
+        await device.write(b":CHANnel1:BASE:FREQuency?\n")
+        print(await device.read())   # b"1.000000e+04 \r\n"
+    finally:
+        await device.close()
+
+
+asyncio.run(main())
 ```
 
 ## Dialect
